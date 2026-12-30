@@ -10,6 +10,7 @@ interface ActionUrlDefinition {
 	handle: () => void | Thenable<unknown>;
 	resolveFailureMessage: string;
 	setUrl?: (url: string) => void;
+	commandUrl?: string;
 	externalize?: boolean;
 }
 
@@ -26,6 +27,7 @@ const ACTION_URLS: readonly ActionUrlDefinition[] = [
 		handle: () => logger.show(),
 		resolveFailureMessage: 'Failed to resolve Meta show logs URI',
 		setUrl: setProviderNoticeShowLogsUrl,
+		commandUrl: 'command:meta-spark.showLogs',
 	},
 ];
 
@@ -51,6 +53,11 @@ export function registerActionUrls(context: vscode.ExtensionContext): void {
 }
 
 function resolveActionUrl(context: vscode.ExtensionContext, action: ActionUrlDefinition): void {
+	if (action.commandUrl) {
+		setActionUrl(action, action.commandUrl);
+		return;
+	}
+
 	const rawUri = vscode.Uri.from({
 		scheme: vscode.env.uriScheme,
 		authority: context.extension.id,
